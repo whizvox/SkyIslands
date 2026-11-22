@@ -16,6 +16,7 @@ public class AdminCommand extends CommandDelegator {
     add(new WorldSubCommand());
     add(new VersionSubCommand());
     add(new SetupSubCommand());
+    add(new IslandSubCommand());
   }
 
 }

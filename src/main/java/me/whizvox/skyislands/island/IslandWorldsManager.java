@@ -107,6 +107,14 @@ public class IslandWorldsManager {
     return worlds.values().stream().flatMap(world -> world.getIslandsByOwner(owner).stream());
   }
 
+  public IslandWorld.IslandDeletionResult deleteIsland(Island island) {
+    var result = worlds.get(island.worldKey.world()).deleteIsland(island.worldKey.id());
+    if (result.isSuccess()) {
+      invalidateCache(island.getOwnerKey());
+    }
+    return result;
+  }
+
   public boolean isSaving() {
     return saving;
   }

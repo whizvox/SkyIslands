@@ -43,7 +43,7 @@ public class HomeSubCommand extends SubCommand {
           .island();
     } else {
       island = SkyIslands.getInstance().getIslandsWorldManager().getIsland(new Island.OwnerKey(target.getUniqueId(), slot))
-          .orElseThrow(() -> cmdex("argument.teleport.notFound"))
+          .orElseThrow(() -> cmdex("argument.generic.islandNotFound"))
           .island();
     }
     return TeleportSubCommand.teleportToIsland(sender, new TeleportSubCommand.Parameters(target, island));

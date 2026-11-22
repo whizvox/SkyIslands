@@ -8,15 +8,19 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import me.whizvox.skyislands.util.AnyLocation;
 import me.whizvox.skyislands.util.Box2d;
 import me.whizvox.skyislands.util.Lazy;
+import me.whizvox.skyislands.util.MassTeleportResult;
 import org.bukkit.*;
 import org.bukkit.block.structure.Mirror;
 import org.bukkit.block.structure.StructureRotation;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.joml.Vector2i;
 import org.joml.Vector3i;
 
 import java.util.*;
 import java.util.stream.Stream;
+
+import static me.whizvox.skyislands.SkyIslands.tl;
 
 public final class IslandWorld {
 
@@ -187,12 +191,40 @@ public final class IslandWorld {
     return Optional.of(info);
   }
 
-  public boolean deleteIsland(int id) {
-    if (islandsIdMap.containsKey(id)) {
-      islandsPositionMap.remove(getIslandPosition(id));
-      return true;
+  /**
+   * Deletes an island from this world and teleports all affected players to the lobby.
+   * <br>
+   * <b>This will block the current thread</b> until all players are finished teleporting.
+   * @param id The ID of the island to delete
+   * @return The result of attempting to delete the island
+   */
+  IslandDeletionResult deleteIsland(int id) {
+    IslandInfo island = islandsIdMap.get(id);
+    if (island != null) {
+      Vector2i center = island.plotArea().getCenter();
+      List<Player> failedTeleports = new ArrayList<>();
+      world.get().getNearbyPlayers(new Location(world.get(), center.x, 64, center.y), properties.getPlotSize() / 2.0)
+          .forEach(player -> {
+            if (player.teleport(lobby, PlayerTeleportEvent.TeleportCause.PLUGIN)) {
+              player.sendMessage(tl("lobby.teleport"));
+            } else {
+              failedTeleports.add(player);
+            }
+          });
+      if (failedTeleports.isEmpty()) {
+        IslandInfo removed = islandsIdMap.remove(id);
+        islandsPositionMap.remove(getIslandPosition(id));
+        List<IslandInfo> islands = islandsOwnersMap.get(removed.island().getOwnerKey().player());
+        islands.removeIf(i -> i.island().worldKey.equals(removed.island().worldKey));
+        if (islands.isEmpty()) {
+          islandsOwnersMap.remove(removed.island().getOwnerKey().player());
+        }
+        islandsOwnerKeysMap.remove(removed.island().getOwnerKey());
+        return IslandDeletionResult.SUCCESS;
+      }
+      return IslandDeletionResult.failedTeleport(failedTeleports);
     }
-    return false;
+    return IslandDeletionResult.NOT_FOUND;
   }
 
   @Override
@@ -223,6 +255,22 @@ public final class IslandWorld {
         ", lobby=" + lobby +
         ", lastAssignedId=" + lastAssignedId +
         '}';
+  }
+
+  public record IslandDeletionResult(boolean found, MassTeleportResult teleportResult) {
+
+    public boolean isSuccess() {
+      return found && teleportResult.failedTeleports().isEmpty();
+    }
+
+    public static final IslandDeletionResult NOT_FOUND = new IslandDeletionResult(false, MassTeleportResult.EMPTY);
+
+    public static final IslandDeletionResult SUCCESS = new IslandDeletionResult(true, MassTeleportResult.EMPTY);
+
+    public static IslandDeletionResult failedTeleport(List<Player> failed) {
+      return new IslandDeletionResult(true, new MassTeleportResult(failed));
+    }
+
   }
 
 }

@@ -133,14 +133,14 @@ public class IslandTeleportParametersArgumentType implements CustomArgumentType.
     if (ownerName != null) {
       String finalOwnerName = ownerName;
       OfflinePlayer owner = IslandHelper.getOfflinePlayer(ownerName)
-          .orElseThrow(() -> cmdex("argument.teleport.unknownOwner", Map.of("name", finalOwnerName)));
+          .orElseThrow(() -> cmdex("argument.generic.unknownOwner", Map.of("name", finalOwnerName)));
       if (ownerSlot == -1) {
         island = SkyIslands.getInstance().getIslandsWorldManager().getIslands(owner.getUniqueId())
             .min(Comparator.comparing(info -> info.island().getOwnerKey().slot()))
-            .orElseThrow(() -> cmdex("argument.teleport.ownerHasNoIslands"));
+            .orElseThrow(() -> cmdex("argument.generic.ownerHasNoIslands"));
       } else {
         island = SkyIslands.getInstance().getIslandsWorldManager().getIsland(new Island.OwnerKey(owner.getUniqueId(), ownerSlot))
-            .orElseThrow(() -> cmdex("argument.teleport.notFound", Map.of("player",
+            .orElseThrow(() -> cmdex("argument.generic.islandNotFound", Map.of("player",
                 Optional.ofNullable(owner.getPlayer())
                     .map(Player::displayName)
                     .orElse(Component.text(finalOwnerName).color(NamedTextColor.YELLOW))
@@ -153,7 +153,7 @@ public class IslandTeleportParametersArgumentType implements CustomArgumentType.
             Map.of("world", islandWorld.getWorldKey().value())));
       } else {
         island = islandWorld.getIsland(worldIslandId)
-            .orElseThrow(() -> cmdex("argument.teleport.notFound"));
+            .orElseThrow(() -> cmdex("argument.generic.islandNotFound"));
       }
     } else {
       throw cmdex("argument.teleport.notEnoughInfo");

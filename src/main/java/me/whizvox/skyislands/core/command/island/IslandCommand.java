@@ -13,6 +13,7 @@ public class IslandCommand extends CommandDelegator {
     add(new CreateSubCommand());
     add(new TeleportSubCommand());
     add(new HomeSubCommand());
+    add(new DeleteSubCommand());
   }
 
 }

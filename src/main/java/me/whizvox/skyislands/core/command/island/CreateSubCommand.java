@@ -11,10 +11,12 @@ import me.whizvox.skyislands.command.SubCommand;
 import me.whizvox.skyislands.command.argument.IslandWorldArgumentType;
 import me.whizvox.skyislands.island.IslandInfo;
 import me.whizvox.skyislands.island.IslandWorld;
+import me.whizvox.skyislands.util.ComponentHelper;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.Permission;
@@ -72,19 +74,19 @@ public class CreateSubCommand extends SubCommand {
       }
     }
     world.createIsland(owner, nextSlot).ifPresentOrElse(info -> {
-      if (sender != owner) {
+      if (sender == owner) {
         Component clickableCommand;
         if (ownedIslands.isEmpty()) {
           clickableCommand = Component.text("/island home");
         } else {
           clickableCommand = Component.text("/island home " + info.island().getOwnerKey().slot());
         }
-        clickableCommand = clickableCommand.color(NamedTextColor.GREEN)
+        clickableCommand = clickableCommand.color(NamedTextColor.GREEN).decorate(TextDecoration.UNDERLINED)
             .clickEvent(ClickEvent.runCommand("skyislands:island home " + info.island().getOwnerKey().slot()))
             .hoverEvent(HoverEvent.showText(tl("general.clickToRun")));
         sender.sendMessage(tl("create.success.self", Map.of("command", clickableCommand)));
       } else {
-        sender.sendMessage(tl("create.success.other"));
+        sender.sendMessage(tl("create.success.other", Map.of("player", owner.displayName())));
       }
     }, () -> sender.sendMessage(tl("create.maxWorldIslands")));
     return SINGLE_SUCCESS;

@@ -3,10 +3,15 @@ package me.whizvox.skyislands.util;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentLike;
 import net.kyori.adventure.text.JoinConfiguration;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static me.whizvox.skyislands.SkyIslands.tl;
@@ -34,6 +39,21 @@ public class ComponentHelper {
       return tl("general.emptyList");
     }
     return Component.join(JoinConfiguration.builder().separator(Component.text(separator)).build(), list);
+  }
+
+  public static Component playerName(UUID uuid) {
+    OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(uuid);
+    if (offlinePlayer.getName() != null) {
+      Player player = offlinePlayer.getPlayer();
+      Component name;
+      if (player != null) {
+        name = player.displayName();
+      } else {
+        name = Component.text(offlinePlayer.getName());
+      }
+      return name.color(NamedTextColor.YELLOW);
+    }
+    return Component.text(uuid.toString()).color(NamedTextColor.RED);
   }
 
 }

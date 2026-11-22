@@ -33,7 +33,7 @@ public class DefaultMessages {
         minimsg("general.clickToRun", "<i>Click to run</i>");
         minimsg("command.version", "<bold>[<gradient:blue:aqua>SkyIslands</gradient>]</bold> Version: <yellow><version></yellow>");
         minimsg("create.success.self", "Island successfully created! Run <command> to go there.");
-        minimsg("create.success.other", "Successfully created an island for <aqua><player></aqua>.");
+        minimsg("create.success.other", "Successfully created an island for <yellow><player></yellow>.");
         minimsg("create.worldAlreadyExists", "There already exists a sky island world: <yellow><world></yellow>");
         minimsg("create.worldNameConflict", "There already exists a world with that name");
         minimsg("create.noIslandsAllowed", "You are not allowed to create any sky islands.");
@@ -48,6 +48,25 @@ public class DefaultMessages {
         minimsg("teleport.fail.subtitle", "<red>Perhaps you have some passengers on you?</red>");
         minimsg("home.noIslands", "You have no islands to teleport to");
         minimsg("home.noIslands.other", "That player has no islands to teleport to");
+        minimsg("delete.fail.noIslands", "You do not have any islands to delete");
+        minimsg("delete.fail.notFound", "You do not own an island in slot <slot>");
+        minimsg("delete.fail.teleport", "Could not delete island as the following players could not be teleported out: <players>");
+        minimsg("delete.success", "Island was successfully deleted");
+        minimsg("info", """
+            [<gradient:blue:aqua>SkyIslands</gradient>] Island Information:
+            - Owner: <yellow><owner></yellow>, Slot: <aqua><slot></aqua>
+            - World: <yellow><world></yellow>, ID: <aqua><world_id></aqua>
+            - Members: <members>
+            - Co-Owners: <co_owners>""");
+        minimsg("admin.info", """
+            [<gradient:blue:aqua>SkyIslands</gradient>] Island Information:
+            - Owner: <yellow><owner></yellow>, Slot: <aqua><slot></aqua>
+            - World: <yellow><world></yellow>, ID: <aqua><world_id></aqua>
+            - Home: <home>
+            - Members: <members>
+            - Co-Owners: <co_owners>
+            - Visitor Permissions: <permissions>
+            - Created: <created>""");
         minimsg("admin.setup.success", "A new sky island world has been set up. Run <click:run_command:'/island setup help'><yellow>/island setup help</yellow></click> for more information.");
         minimsg("admin.setup.alreadySettingUp", "A sky island world is already being set up.");
         minimsg("admin.setup.alreadyExists", "A sky island world already exists. You cannot have more than one per server.");
@@ -119,11 +138,11 @@ public class DefaultMessages {
         minimsg("argument.unknownEnumValue", "Unknown value, must be one of the following: <values>");
         minimsg("argument.skyIslandWorld.invalid", "Not a sky island world: <yellow><value></yellow>");
         minimsg("argument.islandGroup.unknown", "Unknown island group: <name>");
-        minimsg("argument.teleport.unknownOwner", "Unknown owner player: <name>");
+        minimsg("argument.generic.unknownOwner", "Unknown owner player: <name>");
+        minimsg("argument.generic.ownerHasNoIslands", "Player <player> has no islands");
+        minimsg("argument.generic.islandNotFound", "Island not found");
         minimsg("argument.teleport.unknownTarget", "Unknown target player: <name>");
-        minimsg("argument.teleport.ownerHasNoIslands", "Player <player> has no islands");
         minimsg("argument.teleport.worldHasNoIslands", "World <yellow><world></yellow> has no islands");
-        minimsg("argument.teleport.notFound", "Island not found");
         minimsg("argument.teleport.notEnoughInfo", "Requires at least a player or world name");
     }
 
