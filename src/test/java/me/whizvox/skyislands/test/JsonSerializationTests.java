@@ -123,8 +123,8 @@ public class JsonSerializationTests {
     s2.addGroup(g1);
     s2.addGroup(g2);
     s2.addGroup(g3);
-    PluginConfiguration o1 = new PluginConfiguration(s1, null, 1_000_000, 10);
-    PluginConfiguration o2 = new PluginConfiguration(s2, NamespacedKey.fromString("skyislands:skyblock"), 50_000, 5);
+    PluginConfiguration o1 = new PluginConfiguration(10, null, 1_000_000, 2500, s1);
+    PluginConfiguration o2 = new PluginConfiguration(5, NamespacedKey.fromString("skyislands:skyblock"), 50_000, 1000, s2);
     assertEquals(o1, GSON.fromJson(GSON.toJson(o1), PluginConfiguration.class));
     assertEquals(o2, GSON.fromJson(GSON.toJson(o2), PluginConfiguration.class));
   }

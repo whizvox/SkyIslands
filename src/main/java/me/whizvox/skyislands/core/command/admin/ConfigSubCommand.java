@@ -53,6 +53,7 @@ public class ConfigSubCommand extends SubCommand {
         "save_interval", config.getSaveInterval(),
         "default_max_islands", config.getDefaultMaxIslands(),
         "default_world", config.getDefaultWorld().map(key -> (Object) key).orElse(tl("general.notSet")),
+        "deletion_usage", config.getDeletionUsage(),
         "groups", groupsComp
     )));
     return SINGLE_SUCCESS;
@@ -74,6 +75,13 @@ public class ConfigSubCommand extends SubCommand {
 
   public static int setDefaultWorld(CommandSender sender, @Nullable IslandWorld world) {
     SkyIslands.getInstance().getPluginConfig().setDefaultWorld(world == null ? null : world.getWorld().key());
+    SkyIslands.getInstance().savePluginConfig();
+    sender.sendMessage(tl("admin.config.set.success"));
+    return SINGLE_SUCCESS;
+  }
+
+  public static int setDeletionUsage(CommandSender sender, int usage) {
+    SkyIslands.getInstance().getPluginConfig().setDeletionUsage(usage);
     SkyIslands.getInstance().savePluginConfig();
     sender.sendMessage(tl("admin.config.set.success"));
     return SINGLE_SUCCESS;
@@ -107,6 +115,14 @@ public class ConfigSubCommand extends SubCommand {
                     ))
                 )
                 .executes(context -> setDefaultWorld(context.getSource().getSender(), null))
+            )
+            .then(Commands.literal("deletionUsage")
+                .then(Commands.argument("usageMicroseconds", IntegerArgumentType.integer(500, 10000))
+                    .executes(context -> setDeletionUsage(
+                        context.getSource().getSender(),
+                        IntegerArgumentType.getInteger(context, "usageMicroseconds")
+                    ))
+                )
             )
         )
         .executes(context -> showInfo(context.getSource().getSender()));

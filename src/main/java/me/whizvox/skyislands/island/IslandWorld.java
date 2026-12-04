@@ -5,10 +5,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import me.whizvox.skyislands.util.AnyLocation;
-import me.whizvox.skyislands.util.Box2d;
-import me.whizvox.skyislands.util.Lazy;
-import me.whizvox.skyislands.util.MassTeleportResult;
+import me.whizvox.skyislands.SkyIslands;
+import me.whizvox.skyislands.util.*;
 import org.bukkit.*;
 import org.bukkit.block.structure.Mirror;
 import org.bukkit.block.structure.StructureRotation;
@@ -17,6 +15,8 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.joml.Vector2i;
 import org.joml.Vector3i;
 
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -110,12 +110,12 @@ public final class IslandWorld {
         (pos.x + 1) * 16 * properties.getPlotSize(),
         (pos.y + 1) * 16 * properties.getPlotSize()
     );
-    int delta = properties.getPlotSize() - properties.getBuildLimitSize();
+    int delta = (properties.getPlotSize() - properties.getBuildLimitSize()) / 2;
     Box2d buildArea = new Box2d(
         plotArea.x1() + delta * 16,
         plotArea.z1() + delta * 16,
-        plotArea.x2() - delta * 16,
-        plotArea.z2() - delta * 16
+        plotArea.x1() + (delta + properties.getBuildLimitSize()) * 16,
+        plotArea.z1() + (delta + properties.getBuildLimitSize()) * 16
     );
     return Pair.of(plotArea, buildArea);
   }
@@ -220,6 +220,18 @@ public final class IslandWorld {
           islandsOwnersMap.remove(removed.island().getOwnerKey().player());
         }
         islandsOwnerKeysMap.remove(removed.island().getOwnerKey());
+        ClearRegionRunnable.start(SkyIslands.getInstance(),
+            world.get(),
+            island.buildArea().x1() >> 4,
+            island.buildArea().z1() >> 4,
+            island.buildArea().x2() >> 4,
+            island.buildArea().z2() >> 4,
+            Duration.of(2500, ChronoUnit.MICROS),
+            duration -> {
+              SkyIslands.info("Finished deleting region in {0}", duration.toString());
+              lastAssignedId = id;
+            }
+        );
         return IslandDeletionResult.SUCCESS;
       }
       return IslandDeletionResult.failedTeleport(failedTeleports);

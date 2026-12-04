@@ -23,19 +23,21 @@ public class PluginConfigurationSerializer implements JsonSerializer<PluginConfi
       defaultWorld = NamespacedKey.fromString(defaultWorldStr);
     }
     return new PluginConfiguration(
-        context.deserialize(src.get("groups"), IslandGroups.class),
+        src.get("saveInterval").getAsInt(),
         defaultWorld,
         src.get("defaultMaxIslands").getAsInt(),
-        src.get("saveInterval").getAsInt()
+        src.get("deletionUsage").getAsInt(),
+        context.deserialize(src.get("groups"), IslandGroups.class)
     );
   }
 
   @Override
   public JsonElement serialize(PluginConfiguration src, Type typeOfSrc, JsonSerializationContext context) {
     JsonObject root = new JsonObject();
-    root.addProperty("defaultWorld", src.getDefaultWorld().map(Key::asString).orElse(""));
     root.addProperty("saveInterval", src.getSaveInterval());
+    root.addProperty("defaultWorld", src.getDefaultWorld().map(Key::asString).orElse(""));
     root.addProperty("defaultMaxIslands", src.getDefaultMaxIslands());
+    root.addProperty("deletionUsage", src.getDeletionUsage());
     root.add("groups", context.serialize(src.getGroups()));
     return root;
   }
